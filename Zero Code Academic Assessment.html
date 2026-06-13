@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zero-Code Assessment Engine</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#eef1f7;color:#1a1a2e;font-size:14px;}
+.hdr{background:#0a2448;color:white;padding:14px 26px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.hdr h1{font-size:16px;font-weight:700;}
+.hdr p{font-size:11px;color:#c3a535;margin-top:3px;}
+.goldbar{height:4px;background:linear-gradient(90deg,#c3a535,#e8c84a,#c3a535);}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px;}
+.card{background:white;border-radius:10px;padding:18px 22px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.08);}
+.ctitle{font-size:13px;font-weight:700;color:#0a2448;border-bottom:1.5px solid #eef1f7;padding-bottom:9px;margin-bottom:14px;display:flex;align-items:center;gap:9px;}
+.nbadge{background:#0a2448;color:white;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.row{display:flex;flex-wrap:wrap;gap:13px;}
+.fld{display:flex;flex-direction:column;gap:4px;}
+.fld label{font-size:10px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.5px;}
+.fld input,.fld select{padding:8px 11px;border:1.5px solid #d0d5e8;border-radius:6px;font-size:13px;background:white;color:#1a1a2e;}
+.fld input:focus{outline:none;border-color:#0a2448;}
+.btn{padding:9px 20px;border:none;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;transition:opacity .15s;}
+.btn:hover{opacity:.85;}
+.b0{background:#0a2448;color:white;} .bg{background:#c3a535;color:white;} .gr{background:#15803d;color:white;} .gy{background:#e5e7eb;color:#333;}
+.tab-btn{padding:7px 16px;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;background:#eef1f7;color:#555;}
+.tab-btn.act{background:#0a2448;color:white;}
+.infobox{background:#f0f5ff;border:1px solid #c5d5f0;border-radius:8px;padding:11px 15px;font-size:12px;color:#2c4a80;line-height:1.8;margin-bottom:13px;}
+.warnbox{background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:11px 15px;font-size:12px;color:#9a3412;line-height:1.8;}
+.successbox{background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:11px 15px;font-size:12px;color:#15803d;line-height:1.8;}
+.ak-table{width:100%;border-collapse:collapse;font-size:12px;}
+.ak-table th{background:#0a2448;color:white;padding:8px 10px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;}
+.ak-table td{padding:5px 6px;border-bottom:.5px solid #f0f2f8;vertical-align:middle;}
+.ak-table tr:hover td{background:#f8f9fe;}
+.ob{width:28px;height:26px;border:1.5px solid #d0d5e8;border-radius:4px;background:white;font-size:11px;font-weight:700;color:#555;cursor:pointer;}
+.ob:hover{border-color:#0a2448;}
+.ob.sA{background:#3b82f6;border-color:#3b82f6;color:white;}
+.ob.sB{background:#7c3aed;border-color:#7c3aed;color:white;}
+.ob.sC{background:#d97706;border-color:#d97706;color:white;}
+.ob.sD{background:#dc2626;border-color:#dc2626;color:white;}
+.ch-input{padding:5px 8px;border:1.5px solid #d0d5e8;border-radius:5px;font-size:12px;width:100%;min-width:160px;background:white;color:#1a1a2e;}
+.ch-input:focus{outline:none;border-color:#0a2448;}
+.ch-badge{display:inline-flex;align-items:center;gap:6px;background:#f0f4ff;border:1px solid #c5d5f0;border-radius:99px;padding:4px 12px;font-size:12px;color:#1d4ed8;font-weight:600;margin:3px;}
+.ch-badge span{background:#0a2448;color:white;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:10px;}
+.paste-area{width:100%;height:220px;padding:11px 14px;border:1.5px solid #d0d5e8;border-radius:8px;font-size:12px;font-family:'Courier New',monospace;resize:vertical;background:white;color:#1a1a2e;line-height:1.7;}
+.paste-area:focus{outline:none;border-color:#0a2448;}
+.gen-card{border-left:5px solid #c3a535;border-radius:0 10px 10px 0;}
+.file-chip{display:inline-flex;align-items:center;gap:6px;background:#f0fdf4;border:1px solid #86efac;border-radius:7px;padding:6px 13px;font-size:12px;color:#15803d;font-weight:700;margin-top:6px;}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid #e5e7eb;border-top-color:#0a2448;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:5px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div>
+    <h1>⚡ Zero-Code Assessment Engine</h1>
+    <p>Enter your answer key → get the student analysis tool + Google Apps Script in one click · Reusable for every exam</p>
+  </div>
+  <div style="font-size:11px;color:#8ab0d8;text-align:right;">No coding required<br>Works for any exam</div>
+</div>
+<div class="goldbar"></div>
+<div class="wrap">
+
+<!-- STEP 1 -->
+<div class="card">
+  <div class="ctitle"><span class="nbadge">1</span>Exam Configuration</div>
+  <div class="row">
+    <div class="fld" style="flex:1 1 220px"><label>Exam / Institute Title</label><input id="cfg-title" value="CENTRE FOR DEFENCE CAREERS"></div>
+    <div class="fld" style="flex:1 1 180px"><label>Subject</label><input id="cfg-subject" value="NDA Mathematics"></div>
+    <div class="fld" style="flex:0 0 105px"><label>No. of Questions</label><input id="cfg-n" type="number" min="1" max="300" value="30" oninput="onNChange()"></div>
+    <div class="fld" style="flex:0 0 125px"><label>Correct Mark (+)</label><input id="cfg-cm" type="number" step="0.01" value="2.5"></div>
+    <div class="fld" style="flex:0 0 125px"><label>Wrong Penalty (−)</label><input id="cfg-wm" type="number" step="0.01" value="0.83"></div>
+    <div class="fld" style="flex:0 0 120px"><label>Teacher PIN</label><input id="cfg-pin" value="CDC2024"></div>
+  </div>
+</div>
+
+<!-- STEP 2 -->
+<div class="card">
+  <div class="ctitle"><span class="nbadge">2</span>Answer Key &amp; Chapter Mapping</div>
+  <div style="display:flex;gap:8px;margin-bottom:14px;">
+    <button class="tab-btn act" id="tab-table" onclick="switchTab('table')">📋 Table Entry</button>
+    <button class="tab-btn" id="tab-paste" onclick="switchTab('paste')">📋 Paste / Import</button>
+  </div>
+  <div id="mode-table">
+    <div class="infobox">For each question: click the correct option (A/B/C/D), then type the chapter name. Chapter names auto-complete from what you've already typed.</div>
+    <div style="overflow-x:auto;max-height:500px;overflow-y:auto;border:1px solid #e5e7eb;border-radius:8px;">
+      <table class="ak-table">
+        <thead style="position:sticky;top:0;z-index:1;"><tr>
+          <th style="width:55px;">Q #</th>
+          <th style="width:185px;">Correct Answer</th>
+          <th>Chapter Name</th>
+        </tr></thead>
+        <tbody id="ak-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div id="mode-paste" style="display:none;">
+    <div class="infobox">
+      Paste your answer key — one question per line. Any of these formats work:<br>
+      &nbsp;&nbsp;<strong>1, A, Probability</strong> &nbsp;·&nbsp; <strong>A, Probability</strong> (Q# from line order) &nbsp;·&nbsp; <strong>1&nbsp;&nbsp;A&nbsp;&nbsp;Probability</strong> (space/tab separated)
+    </div>
+    <textarea class="paste-area" id="paste-input" placeholder="1, A, Probability&#10;2, A, Circle&#10;3, D, Permutation & Combination&#10;4, C, Probability&#10;..."></textarea>
+    <div style="display:flex;gap:10px;margin-top:10px;align-items:center;">
+      <button class="btn b0" onclick="parsePaste()">⟳ Parse &amp; Fill Table</button>
+      <span id="parse-msg" style="font-size:12px;"></span>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 3 -->
+<div class="card">
+  <div class="ctitle"><span class="nbadge">3</span>Chapter Preview <span style="font-size:11px;font-weight:400;color:#888;margin-left:6px;">auto-detected from your answer key</span></div>
+  <div id="ch-preview"><p style="color:#aaa;font-size:13px;">Fill in the answer key above — chapters will appear here automatically.</p></div>
+</div>
+
+<!-- STEP 4 -->
+<div class="card gen-card">
+  <div class="ctitle"><span class="nbadge" style="background:#c3a535;">4</span>Google Apps Script URL &amp; Generate</div>
+
+  <div style="background:#fff7ed;border:2px solid #fed7aa;border-radius:10px;padding:18px 20px;margin-bottom:18px;">
+    <p style="font-weight:700;font-size:13px;color:#9a3412;margin-bottom:6px;">🔗 Paste Your Google Apps Script URL Below</p>
+    <p style="font-size:12px;color:#9a3412;margin-bottom:12px;">
+      After deploying the Apps Script (from the setup guide), paste your Web App URL here.
+      It will be <strong>embedded directly into the generated HTML</strong> — no extra steps after sharing with students.<br>
+      <em>Leave blank if you don't have the URL yet — you can regenerate later.</em>
+    </p>
+    <input type="text" id="cfg-gsurl"
+      placeholder="https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec"
+      style="width:100%;padding:11px 14px;border:2px solid #fed7aa;border-radius:8px;font-size:13px;background:white;color:#1a1a2e;margin-bottom:8px;"
+      oninput="checkGSURL()">
+    <p id="gsurl-msg" style="font-size:12px;display:none;"></p>
+  </div>
+
+  <div class="infobox" style="margin-bottom:16px;">
+    Clicking Generate downloads <strong>2 files</strong>:<br>
+    &nbsp;&nbsp;📄 <strong>[Title]_Analysis.html</strong> — share this with students<br>
+    &nbsp;&nbsp;📄 <strong>Code_AppScript.gs</strong> — paste into Google Apps Script once (only needed the very first time)
+  </div>
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+    <button class="btn" style="background:#c3a535;color:white;font-size:14px;padding:11px 28px;" onclick="generateFiles()">🚀 Generate &amp; Download Both Files</button>
+    <button class="btn gy" onclick="clearAnswers()">↺ Clear Answer Key</button>
+  </div>
+  <div id="gen-status" style="margin-top:14px;"></div>
+</div>
+
+</div>
+<datalist id="ch-list"></datalist>
+
+<script>
+var ANS=[],CHS=[],N=30;
+window.onload=function(){buildTable(30);};
+
+function onNChange(){
+  var v=parseInt(document.getElementById("cfg-n").value)||0;
+  if(v<1||v>300)return;
+  N=v; buildTable(N);
+}
+
+function buildTable(n){
+  var oldA=ANS.slice(),oldC=CHS.slice();
+  ANS=new Array(n).fill(""); CHS=new Array(n).fill("");
+  for(var i=0;i<Math.min(n,oldA.length);i++){ANS[i]=oldA[i];CHS[i]=oldC[i];}
+  var rows="";
+  for(var q=1;q<=n;q++){
+    var a=ANS[q-1]||"",ch=CHS[q-1]||"";
+    var btns=["A","B","C","D"].map(function(o){
+      return '<button class="ob'+(a===o?' s'+o:'')+'" id="ab'+q+o+'" onclick="setA('+q+',\''+o+'\')" >'+o+'</button>';
+    }).join("");
+    rows+='<tr><td style="font-weight:700;color:#0a2448;font-size:12px;text-align:center;">'+q+'</td>'
+      +'<td><div style="display:flex;gap:3px;">'+btns+'</div></td>'
+      +'<td><input class="ch-input" id="ch'+q+'" list="ch-list" value="'+escH(ch)+'" placeholder="e.g. Probability" oninput="setC('+q+',this.value)"></td></tr>';
+  }
+  document.getElementById("ak-tbody").innerHTML=rows;
+  updatePreview(); updateDL();
+}
+
+function setA(q,v){
+  ANS[q-1]=v;
+  ["A","B","C","D"].forEach(function(o){var b=document.getElementById("ab"+q+o);if(b)b.className="ob"+(v===o?" s"+o:"");});
+}
+function setC(q,v){CHS[q-1]=v.trim();updatePreview();updateDL();}
+function clearAnswers(){ANS=new Array(N).fill("");CHS=new Array(N).fill("");buildTable(N);}
+
+function updatePreview(){
+  var c={};for(var i=0;i<N;i++){if(CHS[i])c[CHS[i]]=(c[CHS[i]]||0)+1;}
+  var ks=Object.keys(c),el=document.getElementById("ch-preview");
+  if(!ks.length){el.innerHTML='<p style="color:#aaa;font-size:13px;">Fill in the answer key above — chapters will appear here automatically.</p>';return;}
+  el.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:4px;">'+ks.map(function(k){return'<span class="ch-badge"><span>'+c[k]+'</span>'+escH(k)+'</span>';}).join("")+'</div>';
+}
+function updateDL(){
+  var s={};for(var i=0;i<N;i++){if(CHS[i])s[CHS[i]]=1;}
+  document.getElementById("ch-list").innerHTML=Object.keys(s).map(function(k){return'<option value="'+escH(k)+'">';}).join("");
+}
+function switchTab(t){
+  document.getElementById("mode-table").style.display=t==="table"?"block":"none";
+  document.getElementById("mode-paste").style.display=t==="paste"?"block":"none";
+  document.getElementById("tab-table").className="tab-btn"+(t==="table"?" act":"");
+  document.getElementById("tab-paste").className="tab-btn"+(t==="paste"?" act":"");
+}
+function parsePaste(){
+  var raw=document.getElementById("paste-input").value.trim();
+  if(!raw){showPM("❌ Nothing to parse.","red");return;}
+  var lines=raw.split("\n").map(function(l){return l.trim();}).filter(Boolean);
+  var parsed=[],errors=[];
+  lines.forEach(function(line,li){
+    var parts=line.split(/,|\t/).map(function(p){return p.trim();});
+    var qn,ans,ch;
+    if(parts.length>=3&&/^\d+$/.test(parts[0].replace(/^[Qq]/,""))){
+      qn=parseInt(parts[0].replace(/^[Qq]/,""));ans=parts[1].toUpperCase();ch=parts.slice(2).join(",").trim();
+    } else if(parts.length>=2&&["A","B","C","D"].indexOf(parts[0].toUpperCase())!==-1){
+      qn=li+1;ans=parts[0].toUpperCase();ch=parts.slice(1).join(",").trim();
+    } else {
+      var sp=line.split(/\s+/);
+      if(sp.length>=3){
+        var mq=sp[0].replace(/^[Qq]/,"");
+        if(/^\d+$/.test(mq)){qn=parseInt(mq);ans=sp[1].toUpperCase();ch=sp.slice(2).join(" ").trim();}
+        else if(["A","B","C","D"].indexOf(sp[0].toUpperCase())!==-1){qn=li+1;ans=sp[0].toUpperCase();ch=sp.slice(1).join(" ").trim();}
+      }
+    }
+    if(!qn||!ans||!ch||["A","B","C","D"].indexOf(ans)===-1)errors.push(li+1);
+    else parsed.push({q:qn,ans:ans,ch:ch});
+  });
+  if(!parsed.length){showPM("❌ Could not parse any lines. Check format.","red");return;}
+  var maxQ=Math.max.apply(null,parsed.map(function(p){return p.q;}));
+  if(maxQ>N){N=maxQ;document.getElementById("cfg-n").value=N;ANS=new Array(N).fill("");CHS=new Array(N).fill("");buildTable(N);}
+  parsed.forEach(function(p){
+    if(p.q>=1&&p.q<=N){ANS[p.q-1]=p.ans;CHS[p.q-1]=p.ch;setA(p.q,p.ans);var ci=document.getElementById("ch"+p.q);if(ci)ci.value=p.ch;}
+  });
+  updatePreview();updateDL();
+  showPM("✅ Parsed "+parsed.length+"Q"+(errors.length?" ("+errors.length+" lines skipped)":""),"green");
+  switchTab("table");
+}
+function showPM(m,c){var e=document.getElementById("parse-msg");e.textContent=m;e.style.color=c==="green"?"#15803d":c==="orange"?"#d97706":"#b91c1c";}
+
+function checkGSURL(){
+  var v=document.getElementById("cfg-gsurl").value.trim();
+  var msg=document.getElementById("gsurl-msg");
+  if(!msg)return;
+  if(!v){msg.style.display="none";return;}
+  if(v.startsWith("https://script.google.com/macros/s/")&&v.endsWith("/exec")){
+    msg.textContent="✅ URL looks valid and will be embedded into the generated HTML.";
+    msg.style.color="#15803d";msg.style.display="block";
+  } else if(v.startsWith("https://script.google.com")){
+    msg.textContent="⚠️ Make sure the URL ends with /exec  (e.g. .../exec)";
+    msg.style.color="#d97706";msg.style.display="block";
+  } else {
+    msg.textContent="❌ This doesn't look like a valid Apps Script URL. It should start with: https://script.google.com/macros/s/";
+    msg.style.color="#b91c1c";msg.style.display="block";
+  }
+}
+
+function validate(){
+  var errs=[];
+  if(!document.getElementById("cfg-title").value.trim())errs.push("Exam title is empty.");
+  if(!document.getElementById("cfg-subject").value.trim())errs.push("Subject is empty.");
+  if(!document.getElementById("cfg-pin").value.trim())errs.push("Teacher PIN is empty.");
+  var cm=parseFloat(document.getElementById("cfg-cm").value),wm=parseFloat(document.getElementById("cfg-wm").value);
+  if(isNaN(cm)||cm<=0)errs.push("Correct mark must be positive.");
+  if(isNaN(wm)||wm<0)errs.push("Wrong mark penalty must be 0 or more.");
+  var eA=[],eC=[];
+  for(var i=0;i<N;i++){if(!ANS[i])eA.push(i+1);if(!CHS[i])eC.push(i+1);}
+  if(eA.length)errs.push("Missing answer for Q: "+eA.slice(0,8).join(", ")+(eA.length>8?"... +more":"")+".");
+  if(eC.length)errs.push("Missing chapter for Q: "+eC.slice(0,8).join(", ")+(eC.length>8?"... +more":"")+".");
+  return errs;
+}
+
+function generateFiles(){
+  var errs=validate();
+  var st=document.getElementById("gen-status");
+  if(errs.length){
+    st.innerHTML='<div class="warnbox">⚠️ Fix these issues first:<ul style="margin:8px 0 0 18px;">'+errs.map(function(e){return'<li>'+e+'</li>';}).join("")+'</ul></div>';
+    return;
+  }
+  var cfg=buildCfg();
+  st.innerHTML='<span class="spinner"></span> Building files...';
+  setTimeout(function(){
+    try{
+      var html=buildHTML(cfg);
+      var gs=buildGS();
+      var safe=cfg.title.replace(/[^a-zA-Z0-9\s]/g,"").replace(/\s+/g,"_").substring(0,40);
+      dlFile(safe+"_Analysis.html",html,"text/html");
+      setTimeout(function(){dlFile("Code_AppScript.gs",gs,"text/plain");},700);
+      st.innerHTML='<div class="successbox">✅ Both files downloaded successfully!<br>'
+        +'<span class="file-chip">📄 '+safe+'_Analysis.html</span> &nbsp;'
+        +'<span class="file-chip">📄 Code_AppScript.gs</span><br>'
+        +'<span style="font-size:11px;margin-top:6px;display:block;">Share the HTML file with students. The .gs file only needs to be set up in Google Apps Script once — it works for all future exams automatically.</span>'
+        +'</div>';
+    }catch(e){st.innerHTML='<div class="warnbox">❌ Error: '+e.message+'</div>';}
+  },60);
+}
+
+function buildCfg(){
+  var title=document.getElementById("cfg-title").value.trim();
+  var subject=document.getElementById("cfg-subject").value.trim();
+  var cm=parseFloat(document.getElementById("cfg-cm").value);
+  var wm=parseFloat(document.getElementById("cfg-wm").value);
+  var pin=document.getElementById("cfg-pin").value.trim();
+  var mm=parseFloat((N*cm).toFixed(2));
+  var sk="cdc_"+title.toLowerCase().replace(/[^a-z0-9]/g,"").substring(0,20)+"_"+N+"q";
+  var cho=[],chn={};
+  for(var i=0;i<N;i++){var c=CHS[i];if(c&&chn[c]===undefined){cho.push(c);chn[c]=c;}}
+  var gsurl=document.getElementById("cfg-gsurl")?document.getElementById("cfg-gsurl").value.trim():"";
+  return{title:title,subject:subject,N:N,cm:cm,wm:wm,mm:mm,pin:pin,sk:sk,gsurl:gsurl,qAns:ANS.slice(),qCh:CHS.slice(),cho:cho,chn:chn};
+}
+
+function dlFile(name,content,mime){
+  var b=new Blob([content],{type:mime+";charset=utf-8;"});
+  var u=URL.createObjectURL(b);
+  var a=document.createElement("a");a.href=u;a.download=name;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(u);},2000);
+}
+function escH(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function escJ(s){return String(s||"").replace(/\\/g,"\\\\").replace(/"/g,'\\"').replace(/\n/g,"\\n");}
+
+// ── APPS SCRIPT ───────────────────────────────────────────────────────────────
+function buildGS(){
+  return [
+'// ================================================================',
+'//  CDC Analysis — Google Apps Script Backend',
+'//  ONE deployment handles ALL exams automatically.',
+'//  Each exam gets its own sheet tab named after the exam title.',
+'//  Deploy: Execute as Me · Who has access: Anyone',
+'// ================================================================',
+'',
+'function doPost(e) {',
+'  try {',
+'    var data = JSON.parse(e.postData.contents);',
+'    var sheetName = (data.examTitle || "Submissions").substring(0,50);',
+'    var sheet = getOrCreateSheet(sheetName);',
+'    if (sheet.getLastRow() === 0) {',
+'      var n = (data.answers||[]).length || 30;',
+'      var hdr = ["Timestamp","Name","Roll Number","Batch","Test Date","Correct","Wrong","Skipped","Score","Max Score","Accuracy (%)","Submitted At"];',
+'      for (var i=1;i<=n;i++) hdr.push("Q"+i);',
+'      sheet.appendRow(hdr);',
+'      var hr = sheet.getRange(1,1,1,hdr.length);',
+'      hr.setBackground("#0a2448"); hr.setFontColor("white"); hr.setFontWeight("bold");',
+'      sheet.setFrozenRows(1);',
+'    }',
+'    var existingRow = findRowByRoll(sheet, data.roll);',
+'    var row = [new Date(),data.name||"",data.roll||"",data.batch||"",data.date||"",',
+'      data.correct||0,data.wrong||0,data.skipped||0,data.score||0,data.maxScore||0,data.acc||0,',
+'      data.submittedAt||new Date().toISOString()];',
+'    var answers = data.answers||[];',
+'    for (var i=0;i<answers.length;i++) row.push(answers[i]||"—");',
+'    if (existingRow>0) sheet.getRange(existingRow,1,1,row.length).setValues([row]);',
+'    else sheet.appendRow(row);',
+'    sheet.autoResizeColumns(1,12);',
+'    return ContentService.createTextOutput(JSON.stringify({status:"success"})).setMimeType(ContentService.MimeType.JSON);',
+'  } catch(err) {',
+'    return ContentService.createTextOutput(JSON.stringify({status:"error",message:err.toString()})).setMimeType(ContentService.MimeType.JSON);',
+'  }',
+'}',
+'',
+'function doGet(e) {',
+'  try {',
+'    var examTitle = (e.parameter&&e.parameter.examTitle) ? e.parameter.examTitle : "Submissions";',
+'    var sheet = getOrCreateSheet(examTitle.substring(0,50));',
+'    var lastRow = sheet.getLastRow();',
+'    if (lastRow<=1) return ContentService.createTextOutput(JSON.stringify({status:"success",data:[]})).setMimeType(ContentService.MimeType.JSON);',
+'    var data = sheet.getRange(2,1,lastRow-1,sheet.getLastColumn()).getValues();',
+'    var headers = sheet.getRange(1,1,1,sheet.getLastColumn()).getValues()[0];',
+'    var result = data.map(function(row){var obj={};headers.forEach(function(h,i){obj[h]=row[i];});return obj;});',
+'    return ContentService.createTextOutput(JSON.stringify({status:"success",data:result})).setMimeType(ContentService.MimeType.JSON);',
+'  } catch(err) {',
+'    return ContentService.createTextOutput(JSON.stringify({status:"error",message:err.toString()})).setMimeType(ContentService.MimeType.JSON);',
+'  }',
+'}',
+'',
+'function getOrCreateSheet(name){',
+'  var ss=SpreadsheetApp.getActiveSpreadsheet();',
+'  return ss.getSheetByName(name)||ss.insertSheet(name);',
+'}',
+'function findRowByRoll(sheet,roll){',
+'  if(!roll)return -1;',
+'  var lr=sheet.getLastRow();if(lr<=1)return -1;',
+'  var rolls=sheet.getRange(2,3,lr-1,1).getValues();',
+'  for(var i=0;i<rolls.length;i++){if(String(rolls[i][0]).trim()===String(roll).trim())return i+2;}',
+'  return -1;',
+'}',
+'function testSetup(){',
+'  var ss=SpreadsheetApp.getActiveSpreadsheet();',
+'  Logger.log("Spreadsheet: "+ss.getName());',
+'  Logger.log("Sheets: "+ss.getSheets().map(function(s){return s.getName();}).join(", "));',
+'  Logger.log("Setup OK!");',
+'}'
+  ].join("\n");
+}
+
+// ── ANALYSIS HTML BUILDER ─────────────────────────────────────────────────────
+function buildHTML(cfg){
+  var N=cfg.N, cm=cfg.cm, wm=cfg.wm, mm=cfg.mm;
+  var RPC=Math.ceil(N/3);
+
+  // Build the answer table rows (baked in so no JS needed to build them)
+  var trows="";
+  for(var r=0;r<RPC;r++){
+    trows+="<tr>";
+    for(var c=0;c<3;c++){
+      var q=r+c*RPC+1;
+      if(q>N){trows+="<td></td><td></td>";continue;}
+      var btns="";
+      ["A","B","C","D","K"].forEach(function(o){
+        btns+='<button class="ob" id="b'+q+o+'" onclick="sa('+q+',\''+o+'\')">'+(o==="K"?"&mdash;":o)+'</button>';
+      });
+      trows+='<td style="font-weight:700;color:#0a2448;font-size:11px;padding:5px 6px;">Q'+q+'</td>'
+            +'<td style="padding:3px 2px;"><div style="display:flex;gap:2px;">'+btns+'</div></td>';
+    }
+    trows+="</tr>";
+  }
+
+  var thCols="";
+  for(var c=0;c<3;c++) thCols+='<th>Q#</th><th style="min-width:160px;">Answer</th>';
+
+  var L=[];
+
+  L.push('<!DOCTYPE html>');
+  L.push('<html lang="en">');
+  L.push('<head>');
+  L.push('<meta charset="UTF-8">');
+  L.push('<meta name="viewport" content="width=device-width, initial-scale=1.0">');
+  L.push('<title>'+escH(cfg.title)+' \u2014 Analysis<\/title>');
+  L.push('<style>');
+  L.push('*{box-sizing:border-box;margin:0;padding:0;}');
+  L.push('body{font-family:\'Segoe UI\',Arial,sans-serif;background:#eef1f7;color:#1a1a2e;font-size:14px;}');
+  L.push('.hdr{background:#0a2448;color:white;padding:13px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}');
+  L.push('.hdr h1{font-size:15px;font-weight:700;} .hdr p{font-size:11px;color:#c3a535;margin-top:3px;}');
+  L.push('.goldbar{height:4px;background:linear-gradient(90deg,#c3a535,#e8c84a,#c3a535);}');
+  L.push('.wrap{max-width:1200px;margin:0 auto;padding:18px 16px;}');
+  L.push('.card{background:white;border-radius:10px;padding:17px 22px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,.08);}');
+  L.push('.ctitle{font-size:13px;font-weight:700;color:#0a2448;border-bottom:1.5px solid #eef1f7;padding-bottom:8px;margin-bottom:14px;display:flex;align-items:center;gap:9px;}');
+  L.push('.nbadge{background:#0a2448;color:white;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}');
+  L.push('.row{display:flex;flex-wrap:wrap;gap:13px;} .fld{display:flex;flex-direction:column;gap:3px;}');
+  L.push('.fld label{font-size:10px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.4px;}');
+  L.push('.fld input{padding:7px 10px;border:1.5px solid #d0d5e8;border-radius:6px;font-size:13px;background:white;color:#1a1a2e;}');
+  L.push('.fld input:focus{outline:none;border-color:#0a2448;}');
+  L.push('.btn{padding:8px 18px;border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;transition:opacity .15s;} .btn:hover{opacity:.85;}');
+  L.push('.b0{background:#0a2448;color:white;} .bg{background:#c3a535;color:white;} .gr{background:#15803d;color:white;} .gy{background:#e5e7eb;color:#333;}');
+  L.push('.ob{width:28px;height:25px;border:1.5px solid #d0d5e8;border-radius:4px;background:white;font-size:11px;font-weight:700;color:#555;cursor:pointer;} .ob:hover{border-color:#0a2448;}');
+  L.push('.sA{background:#3b82f6!important;border-color:#3b82f6!important;color:white!important;} .sB{background:#7c3aed!important;border-color:#7c3aed!important;color:white!important;} .sC{background:#d97706!important;border-color:#d97706!important;color:white!important;} .sD{background:#dc2626!important;border-color:#dc2626!important;color:white!important;} .sK{background:#9ca3af!important;border-color:#9ca3af!important;color:white!important;}');
+  L.push('.at{border-collapse:collapse;font-size:12px;width:100%;} .at th{background:#0a2448;color:white;padding:7px 5px;text-align:center;font-size:11px;} .at td{padding:4px 3px;text-align:center;border-bottom:.5px solid #f0f2f8;}');
+  L.push('.sbanner{background:#0a2448;border-radius:10px;padding:18px 22px;color:white;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:13px;margin-bottom:15px;}');
+  L.push('.pills{display:flex;gap:9px;flex-wrap:wrap;} .pill{background:rgba(255,255,255,.1);border-radius:8px;padding:9px 13px;text-align:center;min-width:72px;}');
+  L.push('.pv{font-size:20px;font-weight:700;line-height:1;} .pl{font-size:10px;color:rgba(255,255,255,.55);margin-top:2px;text-transform:uppercase;letter-spacing:.3px;}');
+  L.push('.igrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:11px;margin-bottom:15px;}');
+  L.push('.ic{background:white;border-radius:9px;padding:13px 15px;box-shadow:0 1px 5px rgba(0,0,0,.07);border-left:4px solid #0a2448;}');
+  L.push('.ic h4{font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:#888;margin-bottom:4px;} .ic p{font-size:13px;font-weight:700;color:#1a1a2e;line-height:1.3;} .ic small{font-size:11px;color:#888;margin-top:3px;display:block;}');
+  L.push('.cht{width:100%;border-collapse:collapse;font-size:12px;min-width:680px;} .cht th{background:#0a2448;color:white;padding:8px 10px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.3px;} .cht td{padding:7px 10px;border-bottom:.5px solid #eef1f7;} .cht tfoot td{background:#f0f4ff;font-weight:700;border-top:2px solid #0a2448;}');
+  L.push('.pc{background:#dcfce7;color:#15803d;padding:2px 7px;border-radius:99px;font-size:11px;font-weight:700;} .pw{background:#fee2e2;color:#b91c1c;padding:2px 7px;border-radius:99px;font-size:11px;font-weight:700;} .ps{background:#fef9c3;color:#a16207;padding:2px 7px;border-radius:99px;font-size:11px;font-weight:700;}');
+  L.push('.chip{font-size:10px;padding:1px 4px;border-radius:3px;font-weight:600;} .cc{background:#dcfce7;color:#15803d;} .cw{background:#fee2e2;color:#b91c1c;} .cs{background:#fef9c3;color:#a16207;}');
+  L.push('.bb{background:#e5e7eb;border-radius:99px;height:8px;overflow:hidden;min-width:75px;}');
+  L.push('.infobox{background:#f0f5ff;border:1px solid #c5d5f0;border-radius:8px;padding:11px 15px;font-size:12px;color:#2c4a80;line-height:1.8;margin-bottom:12px;}');
+  L.push('.settingsbox{background:#fff7ed;border:2px solid #fed7aa;border-radius:10px;padding:16px 20px;margin-bottom:15px;}');
+  L.push('#results{display:none;} #dash-section{display:none;}');
+  L.push('.dtbl{width:100%;border-collapse:collapse;font-size:12px;} .dtbl th{background:#0a2448;color:white;padding:9px 11px;font-size:11px;text-align:left;} .dtbl td{padding:8px 11px;border-bottom:.5px solid #eef1f7;font-size:12px;} .dtbl tr.dr:hover td{background:#f8f9fe;cursor:pointer;}');
+  L.push('.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;align-items:center;justify-content:center;} .overlay.show{display:flex;}');
+  L.push('.modal{background:white;border-radius:12px;padding:28px 30px;width:340px;box-shadow:0 8px 32px rgba(0,0,0,.25);}');
+  L.push('.spinner{display:inline-block;width:14px;height:14px;border:2px solid #e5e7eb;border-top-color:#0a2448;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px;} @keyframes spin{to{transform:rotate(360deg);}}');
+  L.push('@media print{.no-print{display:none!important;} #results{display:block!important;} body{background:white;} .card{box-shadow:none;border:1px solid #ddd;}}');
+  L.push('<\/style><\/head><body>');
+  L.push('');
+
+  // HEADER
+  L.push('<div class="hdr no-print">');
+  L.push('  <div><h1>'+escH(cfg.title)+'<\/h1>');
+  L.push('  <p>'+escH(cfg.subject)+' &nbsp;|&nbsp; '+N+' Questions &nbsp;&middot;&nbsp; +'+cm+' \/ &minus;'+wm+' &nbsp;&middot;&nbsp; Max '+mm+' Marks<\/p><\/div>');
+  L.push('  <div>');
+  L.push('    <button onclick=\"openPin()\" style=\"background:rgba(255,255,255,0.12);color:white;border:1px solid rgba(255,255,255,0.3);padding:7px 16px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;\">&#128274; Teacher Login<\/button>');
+  L.push('  <\/div>');
+  L.push('<\/div>');
+  L.push('<div class="goldbar"><\/div>');
+  L.push('');
+
+  // STUDENT SECTION
+  L.push('<div class="wrap" id="student-section">');
+  L.push('');
+
+  // Step 1: student info
+  L.push('<div class="card no-print">');
+  L.push('  <div class="ctitle"><span class="nbadge">1<\/span>Your Information<\/div>');
+  L.push('  <div class="row">');
+  L.push('    <div class="fld" style="flex:1 1 190px"><label>Full name<\/label><input id="sName" placeholder="Your full name" style="width:210px;"><\/div>');
+  L.push('    <div class="fld" style="flex:0 0 148px"><label>Roll number<\/label><input id="sRoll" placeholder="CDC-001"><\/div>');
+  L.push('    <div class="fld" style="flex:0 0 175px"><label>Batch \/ class<\/label><input id="sBatch" placeholder="NDA Batch A"><\/div>');
+  L.push('    <div class="fld"><label>Test date<\/label><input type="date" id="sDate"><\/div>');
+  L.push('  <\/div>');
+  L.push('<\/div>');
+  L.push('');
+
+  // Step 2: answers
+  L.push('<div class="card no-print">');
+  L.push('  <div class="ctitle"><span class="nbadge">2<\/span>Mark Your Answers<\/div>');
+  L.push('  <div class="infobox">Click <strong>A, B, C<\/strong> or <strong>D<\/strong> for each question. Use <strong>&mdash;<\/strong> for unattempted. Results shown <strong>only after<\/strong> clicking Submit.<\/div>');
+  L.push('  <div style="display:flex;gap:10px;align-items:center;margin-bottom:13px;flex-wrap:wrap;">');
+  L.push('    <span id="ptxt" style="font-size:12px;color:#666;">0 \/ '+N+' answered<\/span>');
+  L.push('    <div class="bb" style="width:150px;flex-shrink:0;"><div id="pf" style="height:100%;border-radius:99px;background:#0a2448;width:0%;transition:width .3s;"><\/div><\/div>');
+  L.push('    <button class="btn gy" style="padding:5px 10px;font-size:11px;" onclick="clrAll()">Clear all<\/button>');
+  L.push('  <\/div>');
+  L.push('  <div style="overflow-x:auto;">');
+  L.push('  <table class="at"><thead><tr>'+thCols+'<\/tr><\/thead>');
+  L.push('  <tbody>'+trows+'<\/tbody><\/table><\/div>');
+  L.push('<\/div>');
+  L.push('');
+
+  // Step 3: submit
+  L.push('<div class="card no-print" style="border-left:4px solid #c3a535;border-radius:0 10px 10px 0;">');
+  L.push('  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">');
+  L.push('    <button class="btn b0" id="submit-btn" onclick="analyse()">&#128202; Submit &amp; View My Analysis<\/button>');
+  L.push('    <button class="btn bg" id="print-btn" style="display:none;" onclick="window.print()">&#128424;&#65039; Print \/ Save as PDF<\/button>');
+  L.push('    <button class="btn gy" id="reset-btn" style="display:none;" onclick="resetAll()">&#8635; New Entry<\/button>');
+  L.push('    <span id="errmsg" style="color:#b91c1c;font-size:12px;font-weight:700;display:none;"><\/span>');
+  L.push('    <span id="savemsg" style="font-size:12px;font-weight:700;display:none;"><\/span>');
+  L.push('  <\/div>');
+  L.push('<\/div>');
+  L.push('');
+
+  // Results
+  L.push('<div id="results">');
+  L.push('  <div class="sbanner" id="sbanner"><\/div>');
+  L.push('  <div class="igrid" id="insights"><\/div>');
+  L.push('  <div class="card" id="presults">');
+  L.push('    <div class="ctitle"><span class="nbadge" style="background:#15803d;">&#10003;<\/span>Chapter-wise Breakdown<\/div>');
+  L.push('    <div style="overflow-x:auto;"><table class="cht"><thead><tr>');
+  L.push('      <th>#<\/th><th>Chapter<\/th><th style="text-align:center;">Total<\/th>');
+  L.push('      <th style="text-align:center;">&#10003; Correct<\/th><th style="text-align:center;">&#10007; Wrong<\/th><th style="text-align:center;">&mdash; Skipped<\/th>');
+  L.push('      <th style="text-align:center;">Score<\/th><th style="text-align:center;">Accuracy<\/th><th style="min-width:90px;">Progress<\/th>');
+  L.push('      <th style="text-align:center;">Grade<\/th><th>Questions<\/th>');
+  L.push('    <\/tr><\/thead><tbody id="chBody"><\/tbody><tfoot id="chFoot"><\/tfoot><\/table><\/div>');
+  L.push('  <\/div>');
+  L.push('<\/div>');
+  L.push('<\/div>'); // end student-section
+  L.push('');
+
+  // DASHBOARD SECTION
+  L.push('<div class="wrap" id="dash-section">');
+
+  // ── CONNECTION STATUS BAR (shows URL status baked at generation) ─────────────
+  L.push('<div id="conn-bar" style="background:'+(cfg.gsurl?'#f0fdf4':'#fff7ed')+';border:2px solid '+(cfg.gsurl?'#86efac':'#fed7aa')+';border-radius:10px;padding:14px 20px;margin-bottom:15px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">');
+  L.push('  <span style="font-size:20px;">'+(cfg.gsurl?'&#9989;':'&#9889;')+'<\/span>');
+  L.push('  <div style="flex:1;">');
+  if(cfg.gsurl){
+    L.push('    <strong style="color:#15803d;font-size:13px;">Connected to Google Sheet<\/strong>');
+    L.push('    <p style="font-size:11px;color:#166534;margin-top:2px;">Student submissions will be saved to your Google Sheet automatically.<\/p>');
+  } else {
+    L.push('    <strong style="color:#9a3412;font-size:13px;">Not connected to Google Sheet<\/strong>');
+    L.push('    <p style="font-size:11px;color:#9a3412;margin-top:2px;">To connect: Get your Apps Script URL, then regenerate the HTML from the Generator with the URL pasted in Step 4.<\/p>');
+  }
+  L.push('  <\/div>');
+  L.push('<\/div>');
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  L.push('  <div class="card">');
+  L.push('    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">');
+  L.push('      <div><h2 style="font-size:15px;font-weight:700;color:#0a2448;">&#128202; Teacher Dashboard<\/h2>');
+  L.push('      <p id="sub-count" style="font-size:12px;color:#666;margin-top:3px;">Click Refresh to load submissions.<\/p><\/div>');
+  L.push('      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">');
+  L.push('        <button class="btn b0" style="font-size:11px;padding:6px 12px;" onclick="refreshDash()">&#128260; Refresh<\/button>');
+  L.push('        <select id="sort-sel" onchange="renderDash()" style="padding:5px 9px;border:1.5px solid #d0d5e8;border-radius:6px;font-size:12px;">');
+  L.push('          <option value="score">Sort: Score &#8595;<\/option><option value="acc">Sort: Accuracy &#8595;<\/option><option value="name">Sort: Name A&ndash;Z<\/option>');
+  L.push('        <\/select>');
+  L.push('        <button class="btn gr" style="font-size:11px;padding:6px 12px;" onclick="exportCSV()">&#8595; Export CSV<\/button>');
+  L.push('        <button class="btn gy" style="font-size:11px;padding:6px 10px;" onclick="closeDash()">&times; Close<\/button>');
+  L.push('      <\/div>');
+  L.push('    <\/div>');
+  L.push('  <\/div>');
+  L.push('  <div id="dash-body"><\/div>');
+  L.push('<\/div>'); // end dash-section
+  L.push('');
+
+  // PIN MODAL
+  L.push('<div class="overlay" id="pin-overlay" onclick="if(event.target===this)closePin()">');
+  L.push('  <div class="modal">');
+  L.push('    <h2 style="font-size:15px;font-weight:700;color:#0a2448;margin-bottom:6px;">&#128274; Teacher Access<\/h2>');
+  L.push('    <p style="font-size:12px;color:#666;margin-bottom:15px;">Enter the teacher PIN to view the dashboard.<\/p>');
+  L.push('    <input type="password" id="pin-inp" placeholder="Enter PIN" style="width:100%;padding:9px 12px;border:1.5px solid #d0d5e8;border-radius:7px;font-size:14px;margin-bottom:8px;" onkeydown="if(event.key===\'Enter\')checkPin()">');
+  L.push('    <div id="pin-err" style="color:#b91c1c;font-size:12px;margin-bottom:10px;display:none;">&#10060; Incorrect PIN. Try again.<\/div>');
+  L.push('    <div style="display:flex;gap:8px;"><button class="btn b0" style="flex:1;" onclick="checkPin()">Unlock Dashboard<\/button><button class="btn gy" onclick="closePin()">Cancel<\/button><\/div>');
+  L.push('  <\/div>');
+  L.push('<\/div>');
+  L.push('');
+
+  // ── JAVASCRIPT ────────────────────────────────────────────────────────────────
+  var J=[];
+  J.push('var SURL="'+escJ(cfg.gsurl||'')+'";  // URL baked in at generation time');
+  J.push('var PIN="'+escJ(cfg.pin)+'";');
+  J.push('var SK="'+escJ(cfg.sk)+'";');
+  J.push('var ETITLE="'+escJ(cfg.title)+'";');
+  J.push('var CH_NAMES='+JSON.stringify(cfg.chn)+';');
+  J.push('var CH_ORDER='+JSON.stringify(cfg.cho)+';');
+  J.push('var Q_ANS='+JSON.stringify(cfg.qAns)+';');
+  J.push('var Q_CH='+JSON.stringify(cfg.qCh)+';');
+  J.push('var N='+N+',CM='+cm+',WM='+wm+',MM='+mm+';');
+  J.push('var SA=new Array(N).fill("");');
+  J.push('');
+  J.push('window.onload=function(){');
+  J.push('  document.getElementById("sDate").value=new Date().toISOString().slice(0,10);');
+  J.push('  updateConnStatus();');
+  J.push('};');
+  J.push('');
+  J.push('// ── SECRET KEYBOARD SHORTCUT: Ctrl+Shift+T opens teacher dashboard ──────');
+  J.push('document.addEventListener("keydown",function(e){');
+  J.push('  if(e.ctrlKey&&e.shiftKey&&e.key==="T"){e.preventDefault();openPin();}');
+  J.push('});');
+  J.push('');
+  // URL is baked in at generation time — no runtime URL management needed
+
+  J.push('// ── ANSWER BUTTONS ───────────────────────────────────────────────────────');
+  J.push('function sa(q,v){');
+  J.push('  SA[q-1]=v;');
+  J.push('  ["A","B","C","D","K"].forEach(function(o){var b=document.getElementById("b"+q+o);if(b)b.className="ob"+(v===o?" s"+o:"");});');
+  J.push('  var c=SA.filter(function(a){return a!=="";}).length;');
+  J.push('  document.getElementById("pf").style.width=Math.round(c/N*100)+"%";');
+  J.push('  document.getElementById("ptxt").textContent=c+" \/ "+N+" answered";');
+  J.push('}');
+  J.push('function clrAll(){');
+  J.push('  SA=new Array(N).fill("");');
+  J.push('  for(var q=1;q<=N;q++){["A","B","C","D","K"].forEach(function(o){var b=document.getElementById("b"+q+o);if(b)b.className="ob";});}');
+  J.push('  document.getElementById("pf").style.width="0%";');
+  J.push('  document.getElementById("ptxt").textContent="0 \/ "+N+" answered";');
+  J.push('}');
+  J.push('function resetAll(){');
+  J.push('  clrAll();');
+  J.push('  ["sName","sRoll","sBatch"].forEach(function(id){document.getElementById(id).value="";});');
+  J.push('  document.getElementById("sDate").value=new Date().toISOString().slice(0,10);');
+  J.push('  document.getElementById("results").style.display="none";');
+  J.push('  ["errmsg","savemsg"].forEach(function(id){document.getElementById(id).style.display="none";});');
+  J.push('  document.getElementById("print-btn").style.display="none";');
+  J.push('  document.getElementById("reset-btn").style.display="none";');
+  J.push('  document.getElementById("submit-btn").style.display="inline-block";');
+  J.push('  window.scrollTo({top:0,behavior:"smooth"});');
+  J.push('}');
+  J.push('');
+  J.push('// ── SUBMIT & ANALYSE ─────────────────────────────────────────────────────');
+  J.push('function analyse(){');
+  J.push('  var name=document.getElementById("sName").value.trim();');
+  J.push('  var roll=document.getElementById("sRoll").value.trim();');
+  J.push('  var batch=document.getElementById("sBatch").value.trim();');
+  J.push('  var date=document.getElementById("sDate").value;');
+  J.push('  var em=document.getElementById("errmsg");');
+  J.push('  if(!name||!roll){em.textContent="\\u274c Please enter your name and roll number.";em.style.display="block";return;}');
+  J.push('  em.style.display="none";');
+  J.push('  var tC=0,tW=0,tS=0;');
+  J.push('  for(var i=0;i<N;i++){var a=SA[i];if(!a||a==="K")tS++;else if(a===Q_ANS[i])tC++;else tW++;}');
+  J.push('  var score=(tC*CM-tW*WM).toFixed(2),acc=tC+tW>0?(tC\/(tC+tW)*100).toFixed(1):"0.0";');
+  J.push('  var payload={name:name,roll:roll,batch:batch,date:date,examTitle:ETITLE,answers:SA.slice(),correct:tC,wrong:tW,skipped:tS,score:score,maxScore:MM,acc:acc,submittedAt:new Date().toISOString()};');
+  J.push('  showA(name,roll,batch,date,tC,tW,tS,score,acc);');
+  J.push('  saveToSheet(payload);');
+  J.push('}');
+  J.push('');
+  J.push('function saveToSheet(p){');
+  J.push('  var sm=document.getElementById("savemsg");');
+  J.push('  // Always save locally as fallback');
+  J.push('  try{var ex=JSON.parse(localStorage.getItem(SK)||"[]");var up=ex.filter(function(s){return s.roll!==p.roll;});up.push(p);localStorage.setItem(SK,JSON.stringify(up));}catch(e){}');
+  J.push('  if(!SURL){sm.textContent="\\u26a0\\ufe0f Saved locally only. Open Teacher Dashboard to connect Google Sheet.";sm.style.color="#a16207";sm.style.display="block";return;}');
+  J.push('  sm.innerHTML=\'<span class="spinner"><\/span> Saving to Google Sheet...\';sm.style.color="#0a2448";sm.style.display="block";');
+  J.push('  fetch(SURL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify(p)})');
+  J.push('  .then(function(){sm.textContent="\\u2705 Saved to Google Sheet successfully!";sm.style.color="#15803d";})');
+  J.push('  .catch(function(err){sm.textContent="\\u26a0\\ufe0f Sheet save failed. Saved locally. ("+err.message+")";sm.style.color="#a16207";});');
+  J.push('}');
+  J.push('');
+  J.push('// ── SHOW ANALYSIS ────────────────────────────────────────────────────────');
+  J.push('function showA(name,roll,batch,date,tC,tW,tS,score,acc){');
+  J.push('  document.getElementById("sbanner").innerHTML=\'<div><h2 style="font-size:16px;font-weight:700;">\'+esc(name)+\'<\/h2><p style="font-size:11px;color:rgba(255,255,255,.55);margin-top:3px;">Roll: \'+esc(roll)+\' &nbsp;|&nbsp; Batch: \'+esc(batch||"\\u2014")+\' &nbsp;|&nbsp; Date: \'+(date||"\\u2014")+\'<\/p><\/div><div class="pills"><div class="pill"><div class="pv" style="color:#4ade80;">\'+tC+\'<\/div><div class="pl">Correct<\/div><\/div><div class="pill"><div class="pv" style="color:#f87171;">\'+tW+\'<\/div><div class="pl">Wrong<\/div><\/div><div class="pill"><div class="pv" style="color:#fbbf24;">\'+tS+\'<\/div><div class="pl">Skipped<\/div><\/div><div class="pill"><div class="pv" style="color:#c3a535;font-size:15px;">\'+score+\' \/ \'+MM+\'<\/div><div class="pl">Score<\/div><\/div><div class="pill"><div class="pv" style="color:#c3a535;font-size:15px;">\'+acc+\'%<\/div><div class="pl">Accuracy<\/div><\/div><\/div>\';');
+  J.push('  var cd={};CH_ORDER.forEach(function(k){cd[k]={total:0,correct:0,wrong:0,skipped:0,cQ:[],wQ:[],sQ:[]};});');
+  J.push('  for(var i=0;i<N;i++){var ch=Q_CH[i],a=SA[i];cd[ch].total++;if(!a||a==="K"){cd[ch].skipped++;cd[ch].sQ.push(i+1);}else if(a===Q_ANS[i]){cd[ch].correct++;cd[ch].cQ.push(i+1);}else{cd[ch].wrong++;cd[ch].wQ.push(i+1);}}');
+  J.push('  var bC="",wC="",bA=-1,wA=101,mWC="",mW=-1,mSC="",mS=-1;');
+  J.push('  CH_ORDER.forEach(function(ch){var d=cd[ch];if(!d.total)return;var at=d.correct+d.wrong,a=at>0?d.correct\/at*100:0;if(a>bA){bA=a;bC=ch;}if(a<wA){wA=a;wC=ch;}if(d.wrong>mW){mW=d.wrong;mWC=ch;}if(d.skipped>mS){mS=d.skipped;mSC=ch;}});');
+  J.push('  function ic(col,h,p,s){return \'<div class="ic" style="border-left-color:\'+col+\'"><h4>\'+h+\'<\/h4><p>\'+p+\'<\/p><small>\'+s+\'<\/small><\/div>\';}');
+  J.push('  document.getElementById("insights").innerHTML=ic("#15803d","\\ud83c\\udfc6 Strongest Chapter",CH_NAMES[bC],(cd[bC]?cd[bC].correct:0)+"\\/"+(cd[bC]?cd[bC].total:0)+" correct &middot; "+bA.toFixed(0)+"% accuracy")+ic("#b91c1c","\\u26a0\\ufe0f Needs Improvement",CH_NAMES[wC],(cd[wC]?cd[wC].correct:0)+"\\/"+(cd[wC]?cd[wC].total:0)+" correct &middot; "+wA.toFixed(0)+"% accuracy")+ic("#d97706","\\u274c Most Wrong Answers",CH_NAMES[mWC],mW+" wrong answer"+(mW!==1?"s":""))+ic("#2563eb","\\u23ed\\ufe0f Most Skipped",CH_NAMES[mSC],mS+" question"+(mS!==1?"s":"")+" unattempted");');
+  J.push('  function chips(ns,cl){return ns.map(function(n){return\'<span class="chip \'+cl+\'">Q\'+n+\'<\/span>\';}).join("");}');
+  J.push('  function grd(a){return a>=80?"A":a>=60?"B":a>=40?"C":a>=20?"D":"F";}');
+  J.push('  function gcol(g){var m={A:["#dcfce7","#15803d"],B:["#eff6ff","#1d4ed8"],C:["#fef9c3","#a16207"],D:["#fee2e2","#b91c1c"],F:["#faf5ff","#6d28d9"]};return m[g]||m.F;}');
+  J.push('  var rows="",fC=0,fW=0,fS=0,fSc=0;');
+  J.push('  CH_ORDER.forEach(function(ch,idx){var d=cd[ch];if(!d.total)return;var at=d.correct+d.wrong,a=at>0?d.correct\/at*100:0,sc=(d.correct*CM-d.wrong*WM).toFixed(2),gv=grd(a),gc=gcol(gv),bc=a>=70?"#15803d":a>=40?"#d97706":"#b91c1c";fC+=d.correct;fW+=d.wrong;fS+=d.skipped;fSc+=parseFloat(sc);rows+=\'<tr><td style="color:#aaa;font-size:11px;">\''+'+(idx+1)+\'<\/td><td style="font-weight:700;color:#0a2448;">\'+CH_NAMES[ch]+\'<\/td><td style="text-align:center;font-weight:700;">\'+d.total+\'<\/td><td style="text-align:center;"><span class="pc">\'+d.correct+\'<\/span><\/td><td style="text-align:center;"><span class="pw">\'+d.wrong+\'<\/span><\/td><td style="text-align:center;"><span class="ps">\'+d.skipped+\'<\/span><\/td><td style="text-align:center;font-weight:700;">\'+sc+\'<br><span style="font-size:10px;color:#aaa;">\\/\'+(d.total*CM).toFixed(1)+\'<\/span><\/td><td style="text-align:center;">\'+(at>0?a.toFixed(1)+"%":"&mdash;")+\'<\/td><td><div class="bb"><div style="height:100%;border-radius:99px;background:\'+bc+\';width:\'+Math.round(a)+\'%;"><\/div><\/div><\/td><td style="text-align:center;"><span style="background:\'+gc[0]+\';color:\'+gc[1]+\';padding:2px 7px;border-radius:99px;font-size:11px;font-weight:700;">\'+gv+\'<\/span><\/td><td><div style="display:flex;flex-wrap:wrap;gap:2px;max-width:260px;">\'+chips(d.cQ,"cc")+chips(d.wQ,"cw")+chips(d.sQ,"cs")+\'<\/div><\/td><\/tr>\';});');
+  J.push('  var fAcc=fC+fW>0?(fC\/(fC+fW)*100).toFixed(1):"0.0";');
+  J.push('  document.getElementById("chBody").innerHTML=rows;');
+  J.push('  document.getElementById("chFoot").innerHTML=\'<tr><td colspan="2"><strong>TOTAL<\/strong><\/td><td style="text-align:center;"><strong>\'+N+\'<\/strong><\/td><td style="text-align:center;"><span class="pc">\'+fC+\'<\/span><\/td><td style="text-align:center;"><span class="pw">\'+fW+\'<\/span><\/td><td style="text-align:center;"><span class="ps">\'+fS+\'<\/span><\/td><td style="text-align:center;font-weight:700;">\'+fSc.toFixed(2)+\'<br><span style="font-size:10px;color:#aaa;">\\/\'+MM+\'<\/span><\/td><td style="text-align:center;font-weight:700;">\'+fAcc+\'%<\/td><td colspan="3"><\/td><\/tr>\';');
+  J.push('  document.getElementById("results").style.display="block";');
+  J.push('  document.getElementById("submit-btn").style.display="none";');
+  J.push('  document.getElementById("print-btn").style.display="inline-block";');
+  J.push('  document.getElementById("reset-btn").style.display="inline-block";');
+  J.push('  setTimeout(function(){document.getElementById("results").scrollIntoView({behavior:"smooth"});},120);');
+  J.push('}');
+  J.push('function esc(s){return String(s||"").replace(\/&\/g,"&amp;").replace(\/<\/g,"&lt;").replace(\/"\/g,"&quot;");}');
+  J.push('');
+  J.push('// ── PIN & DASHBOARD ──────────────────────────────────────────────────────');
+  J.push('function openPin(){document.getElementById("pin-overlay").classList.add("show");document.getElementById("pin-err").style.display="none";var p=document.getElementById("pin-inp");p.value="";setTimeout(function(){p.focus();},100);}');
+  J.push('function closePin(){document.getElementById("pin-overlay").classList.remove("show");}');
+  J.push('function checkPin(){');
+  J.push('  if(document.getElementById("pin-inp").value===PIN){');
+  J.push('    closePin();');
+  J.push('    document.getElementById("student-section").style.display="none";');
+  J.push('    document.getElementById("dash-section").style.display="block";');
+  // URL already baked in, no updateConnStatus needed
+  J.push('    refreshDash();');
+  J.push('    window.scrollTo({top:0,behavior:"smooth"});');
+  J.push('  } else {document.getElementById("pin-err").style.display="block";}');
+  J.push('}');
+  J.push('function closeDash(){document.getElementById("dash-section").style.display="none";document.getElementById("student-section").style.display="block";window.scrollTo({top:0,behavior:"smooth"});}');
+  J.push('');
+  J.push('var DD=[],DS=null;');
+  J.push('function refreshDash(){');
+  J.push('  document.getElementById("dash-body").innerHTML=\'<div class="card" style="text-align:center;padding:40px;color:#666;"><span class="spinner"><\/span> Fetching from Google Sheet...<\/div>\';');
+  J.push('  if(!SURL){try{DD=JSON.parse(localStorage.getItem(SK)||"[]");}catch(e){DD=[];}document.getElementById("sub-count").textContent=DD.length+" submission"+(DD.length!==1?"s":"")+" (local storage only \u2014 connect Google Sheet above for live data)";renderDash();return;}');
+  J.push('  fetch(SURL+"?examTitle="+encodeURIComponent(ETITLE),{cache:"no-cache"})');
+  J.push('  .then(function(r){return r.json();})');
+  J.push('  .then(function(j){if(j.status==="success"){DD=j.data||[];document.getElementById("sub-count").textContent=DD.length+" submission"+(DD.length!==1?"s":"")+" in Google Sheet";}else throw new Error(j.message);renderDash();})');
+  J.push('  .catch(function(){try{DD=JSON.parse(localStorage.getItem(SK)||"[]");}catch(e){DD=[];}document.getElementById("sub-count").textContent="\\u26a0\\ufe0f Could not reach sheet. Showing "+DD.length+" local submission"+(DD.length!==1?"s":"");renderDash();});');
+  J.push('}');
+  J.push('function srtDD(){var s=document.getElementById("sort-sel").value;return DD.slice().sort(function(a,b){var ra=a.result||a,rb=b.result||b;var sa=parseFloat(ra.score||ra["Score"]||0),sb=parseFloat(rb.score||rb["Score"]||0),aa=parseFloat(ra.acc||ra["Accuracy (%)"]||0),ab=parseFloat(rb.acc||rb["Accuracy (%)"]||0);if(s==="score")return sb-sa;if(s==="acc")return ab-aa;return String(a.name||a["Name"]||"").localeCompare(String(b.name||b["Name"]||""));});}');
+  J.push('function renderDash(){var wrap=document.getElementById("dash-body");if(DS){wrap.innerHTML=renderDetail(DS);return;}var sorted=srtDD();if(!sorted.length){wrap.innerHTML=\'<div class="card" style="text-align:center;padding:55px;"><div style="font-size:32px;margin-bottom:10px;">\\ud83d\\udcad<\/div><h3 style="font-weight:700;margin-bottom:6px;">No submissions yet<\/h3><p style="font-size:13px;color:#666;">Students submit from the main page. Click &#128260; Refresh after they do.<\/p><\/div>\';return;}var rows=sorted.map(function(s,i){var r=s.result||s;var nm=esc(s.name||s["Name"]||""),rl=esc(s.roll||s["Roll Number"]||""),bt=esc(s.batch||s["Batch"]||"\\u2014"),dt=s.date||s["Test Date"]||"\\u2014";var cor=r.correct!==undefined?r.correct:(r["Correct"]||0),wro=r.wrong!==undefined?r.wrong:(r["Wrong"]||0),ski=r.skipped!==undefined?r.skipped:(r["Skipped"]||0),sc=r.score!==undefined?r.score:(r["Score"]||0),ac=r.acc!==undefined?r.acc:(r["Accuracy (%)"]||0);return\'<tr class="dr" onclick="viewSub(\'+i+\')"><td style="color:#aaa;font-size:11px;">\''+'+(i+1)+\'<\/td><td style="font-weight:700;color:#0a2448;">\'+nm+\'<\/td><td>\'+rl+\'<\/td><td>\'+bt+\'<\/td><td>\'+dt+\'<\/td><td style="text-align:center;"><span class="pc">\'+cor+\'<\/span><\/td><td style="text-align:center;"><span class="pw">\'+wro+\'<\/span><\/td><td style="text-align:center;"><span class="ps">\'+ski+\'<\/span><\/td><td style="text-align:center;font-weight:700;">\'+sc+\' \/ \'+MM+\'<\/td><td style="text-align:center;font-weight:700;">\'+ac+\'%<\/td><td style="color:#0a2448;font-size:11px;font-weight:700;">View &#8594;<\/td><\/tr>\';}).join("");wrap.innerHTML=\'<div class="card" style="padding:0;overflow:hidden;"><div style="overflow-x:auto;"><table class="dtbl"><thead><tr><th>#<\/th><th>Name<\/th><th>Roll<\/th><th>Batch<\/th><th>Date<\/th><th style="text-align:center;">Correct<\/th><th style="text-align:center;">Wrong<\/th><th style="text-align:center;">Skipped<\/th><th style="text-align:center;">Score<\/th><th style="text-align:center;">Accuracy<\/th><th><\/th><\/tr><\/thead><tbody>\'+rows+\'<\/tbody><\/table><\/div><\/div>\';}');
+  J.push('function viewSub(i){DS=srtDD()[i];renderDash();window.scrollTo({top:0,behavior:"smooth"});}');
+  J.push('function renderDetail(sub){var answers=sub.answers||[];if(!answers.length){for(var i=1;i<=N;i++){var v=sub["Q"+i]||"";answers.push(v==="\\u2014"?"":v);}}var cd={};CH_ORDER.forEach(function(k){cd[k]={total:0,correct:0,wrong:0,skipped:0,cQ:[],wQ:[],sQ:[]};});for(var i=0;i<N;i++){var a=String(answers[i]||""),ch=Q_CH[i];cd[ch].total++;if(!a||a==="K"){cd[ch].skipped++;cd[ch].sQ.push(i+1);}else if(a===Q_ANS[i]){cd[ch].correct++;cd[ch].cQ.push(i+1);}else{cd[ch].wrong++;cd[ch].wQ.push(i+1);}}var r=sub.result||sub;var nm=esc(sub.name||sub["Name"]||""),rl=esc(sub.roll||sub["Roll Number"]||""),bt=esc(sub.batch||sub["Batch"]||"\\u2014"),dt=sub.date||sub["Test Date"]||"\\u2014";var scr=r.score!==undefined?r.score:(r["Score"]||0),ac=r.acc!==undefined?r.acc:(r["Accuracy (%)"]||0),cor=r.correct!==undefined?r.correct:(r["Correct"]||0),wro=r.wrong!==undefined?r.wrong:(r["Wrong"]||0),ski=r.skipped!==undefined?r.skipped:(r["Skipped"]||0);function chips(ns,cl){return ns.map(function(n){return\'<span class="chip \'+cl+\'">Q\'+n+\'<\/span>\';}).join("");}function grd(a){return a>=80?"A":a>=60?"B":a>=40?"C":a>=20?"D":"F";}function gcol(g){var m={A:["#dcfce7","#15803d"],B:["#eff6ff","#1d4ed8"],C:["#fef9c3","#a16207"],D:["#fee2e2","#b91c1c"],F:["#faf5ff","#6d28d9"]};return m[g]||m.F;}var chRows="",fC=0,fW=0,fS=0,fSc=0;CH_ORDER.forEach(function(ch,idx){var d=cd[ch];if(!d.total)return;var at=d.correct+d.wrong,a=at>0?d.correct\/at*100:0,sc=(d.correct*CM-d.wrong*WM).toFixed(2),gv=grd(a),gc=gcol(gv),bc=a>=70?"#15803d":a>=40?"#d97706":"#b91c1c";fC+=d.correct;fW+=d.wrong;fS+=d.skipped;fSc+=parseFloat(sc);chRows+=\'<tr><td style="color:#aaa;font-size:11px;">\''+'+(idx+1)+\'<\/td><td style="font-weight:700;color:#0a2448;">\'+CH_NAMES[ch]+\'<\/td><td style="text-align:center;font-weight:700;">\'+d.total+\'<\/td><td style="text-align:center;"><span class="pc">\'+d.correct+\'<\/span><\/td><td style="text-align:center;"><span class="pw">\'+d.wrong+\'<\/span><\/td><td style="text-align:center;"><span class="ps">\'+d.skipped+\'<\/span><\/td><td style="text-align:center;font-weight:700;">\'+sc+\'<br><span style="font-size:10px;color:#aaa;">\\/\'+(d.total*CM).toFixed(1)+\'<\/span><\/td><td style="text-align:center;">\'+(at>0?a.toFixed(1)+"%":"&mdash;")+\'<\/td><td><div class="bb"><div style="height:100%;border-radius:99px;background:\'+bc+\';width:\'+Math.round(a)+\'%;"><\/div><\/div><\/td><td style="text-align:center;"><span style="background:\'+gc[0]+\';color:\'+gc[1]+\';padding:2px 7px;border-radius:99px;font-size:11px;font-weight:700;">\'+gv+\'<\/span><\/td><td><div style="display:flex;flex-wrap:wrap;gap:2px;max-width:260px;">\'+chips(d.cQ,"cc")+chips(d.wQ,"cw")+chips(d.sQ,"cs")+\'<\/div><\/td><\/tr>\';});var fAcc=fC+fW>0?(fC\/(fC+fW)*100).toFixed(1):"0.0";return\'<div style="margin-bottom:12px;"><button class="btn b0" onclick="DS=null;renderDash();window.scrollTo({top:0})">\\u2190 Back to all submissions<\/button><\/div><div class="sbanner"><div><h2 style="font-size:16px;font-weight:700;">\'+nm+\'<\/h2><p style="font-size:11px;color:rgba(255,255,255,.55);margin-top:3px;">Roll: \'+rl+\' &nbsp;|&nbsp; Batch: \'+bt+\' &nbsp;|&nbsp; Date: \'+dt+\'<\/p><\/div><div class="pills"><div class="pill"><div class="pv" style="color:#4ade80;">\'+cor+\'<\/div><div class="pl">Correct<\/div><\/div><div class="pill"><div class="pv" style="color:#f87171;">\'+wro+\'<\/div><div class="pl">Wrong<\/div><\/div><div class="pill"><div class="pv" style="color:#fbbf24;">\'+ski+\'<\/div><div class="pl">Skipped<\/div><\/div><div class="pill"><div class="pv" style="color:#c3a535;font-size:15px;">\'+scr+\' \/ \'+MM+\'<\/div><div class="pl">Score<\/div><\/div><div class="pill"><div class="pv" style="color:#c3a535;font-size:15px;">\'+ac+\'%<\/div><div class="pl">Accuracy<\/div><\/div><\/div><\/div><div class="card"><div class="ctitle"><span class="nbadge" style="background:#15803d;">&#10003;<\/span>Chapter-wise Breakdown<\/div><div style="overflow-x:auto;"><table class="cht"><thead><tr><th>#<\/th><th>Chapter<\/th><th style="text-align:center;">Total<\/th><th style="text-align:center;">&#10003; Correct<\/th><th style="text-align:center;">&#10007; Wrong<\/th><th style="text-align:center;">&mdash; Skip<\/th><th style="text-align:center;">Score<\/th><th style="text-align:center;">Accuracy<\/th><th style="min-width:90px;">Progress<\/th><th style="text-align:center;">Grade<\/th><th>Questions<\/th><\/tr><\/thead><tbody>\'+chRows+\'<\/tbody><tfoot><tr><td colspan="2"><strong>TOTAL<\/strong><\/td><td style="text-align:center;"><strong>\'+N+\'<\/strong><\/td><td style="text-align:center;"><span class="pc">\'+fC+\'<\/span><\/td><td style="text-align:center;"><span class="pw">\'+fW+\'<\/span><\/td><td style="text-align:center;"><span class="ps">\'+fS+\'<\/span><\/td><td style="text-align:center;font-weight:700;">\'+fSc.toFixed(2)+\'<br><span style="font-size:10px;color:#aaa;">\\/\'+MM+\'<\/span><\/td><td style="text-align:center;font-weight:700;">\'+fAcc+\'%<\/td><td colspan="3"><\/td><\/tr><\/tfoot><\/table><\/div><\/div>\';}');
+  J.push('function exportCSV(){if(!DD.length){alert("No data to export.");return;}var rows=[["Name","Roll Number","Batch","Test Date","Correct","Wrong","Skipped","Score","Accuracy%","Submitted At"]];DD.forEach(function(s){var r=s.result||s;rows.push([s.name||s["Name"]||"",s.roll||s["Roll Number"]||"",s.batch||s["Batch"]||"",s.date||s["Test Date"]||"",r.correct!==undefined?r.correct:(r["Correct"]||0),r.wrong!==undefined?r.wrong:(r["Wrong"]||0),r.skipped!==undefined?r.skipped:(r["Skipped"]||0),r.score!==undefined?r.score:(r["Score"]||0),r.acc!==undefined?r.acc:(r["Accuracy (%)"]||0),s.submittedAt||s["Submitted At"]||""]);});var csv=rows.map(function(r){return r.map(function(v){return\'"\'+String(v).replace(\/"\/g,\'""\')+\'"\';}).join(",");}).join("\\n");var a=document.createElement("a");a.href="data:text\/csv;charset=utf-8,\\ufeff"+encodeURIComponent(csv);a.download="'+escJ(cfg.title.replace(/[^a-zA-Z0-9\s]/g,"").replace(/\s+/g,"_").substring(0,30))+'_submissions.csv";a.click();}');
+
+  L.push('<script>');
+  L.push(J.join('\n'));
+  L.push('<\/script>');
+  L.push('<\/body><\/html>');
+
+  return L.join('\n');
+}
+</script>
+</body>
+</html>
